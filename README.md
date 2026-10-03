@@ -140,6 +140,17 @@ Two things to know before editing one by hand:
 - The exporter fetches from `last_processed_uid + 1`, so to start at UID *n*,
   store `n - 1`.
 
+### Future work: resume by date after a UIDVALIDITY change
+
+A new `uidvalidity` currently re-exports the whole mailbox, though everything up
+to the last checkpoint is already in the bucket. A date backstop would avoid
+that: `state.json` also records `complete_through`, the `INTERNALDATE` of the
+newest message exported. On a `uidvalidity` change, `UID SEARCH SINCE
+<complete_through minus a day>` finds the first UID to fetch, and the run starts
+there instead of at 0. `SINCE` has day granularity, so the overlap is at most a
+day or two of mail; those messages land again under their new UIDs' keys, which
+is a handful of duplicates rather than a full re-export.
+
 ## Interrupts
 
 `SIGINT`/`SIGTERM` set a flag; the export stops at the next batch boundary, pushes
