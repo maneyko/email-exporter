@@ -63,8 +63,10 @@ class EmailRFC822:
 
     @cached_property
     def message_id(self):
-        if msg_id := self.msg["message-id"]:
-            return msg_id.strip().strip("<>")
+        # policy.default's parser cuts the id at the first ":" or space.
+        raw = next((value for name, value in self.msg.raw_items() if name.lower() == "message-id"), None)
+        if raw and (msg_id := raw.strip().strip("<>")):
+            return msg_id
 
     @cached_property
     def size(self):
