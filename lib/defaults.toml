@@ -4,7 +4,6 @@
 [imap]
 # server, username and password have no default; set them per account.
 port = 993
-mailboxes = ['"INBOX"', 'INBOX', '"[Gmail]/All Mail"', '"[Gmail]/Sent Mail"', '"Sent Items"']
 
 [processing]
 batch_size = 5

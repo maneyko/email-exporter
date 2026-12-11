@@ -99,6 +99,11 @@ rejects the whole `FETCH` as `BAD`. Gmail UID order does not follow date order
 downloads are throttled to roughly 2.5 GB/day per account, which is why the
 timer is daily and `max_download_mib` caps a single run.
 
+**Folders are picked by special-use flag, never by name.** A name allow-list
+missed an IONOS account's whole sent history because Apple Mail filed it in
+`Sent` rather than the server's `Sent Items`. `Export.mailboxes` in
+`lib/export.py` is the rule; the README states it.
+
 **A prefix the exporter stopped writing is not necessarily redundant.** When
 Gmail accounts switched to All Mail only, their `INBOX/` prefixes looked like
 duplicates and were deleted by hand. One of them also held imported mail that

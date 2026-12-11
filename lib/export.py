@@ -21,27 +21,21 @@ class EmailAddress:
         return self.downloaded_bytes >= self.config.max_download_mib * 1024**2
 
 class Export:
+    skipped_flags = {b"\\trash", b"\\junk", b"\\drafts", b"\\noselect"}
+
     def __init__(self, email_address: str):
         self.email_address = EmailAddress(email_address)
 
     @cached_property
     def mailboxes(self):
-        mailbox_names = [mbox["name"].decode() for mbox in self.email_address.client.mailboxes]
-        return [mbox for mbox in mailbox_names if mbox in self.email_address.config.imap["mailboxes"]]
-
-    def validate_unique_mailboxes(self):
-        "Not really necessary since the mailbox names are stated explicitly."
-        imap_names = [mbox["name"].decode() for mbox in self.mailboxes]
-        s3_names = [ExportMailbox.get_mailbox_s3_name(name) for name in imap_names]
-
-        if len(set(imap_names)) != len(set(s3_names)):
-            mapping = {"imap_names": imap_names, "s3_names": s3_names}
-            raise RuntimeError(f"Mailbox names for S3 are not unique: {json.dumps(mapping)}")
+        "Gmail's All Mail already holds every label's mail, so it is exported alone."
+        listed = [(set(mbox["flags"].lower().split()), mbox["name"].decode()) for mbox in self.email_address.client.mailboxes]
+        all_mail = [name for flags, name in listed if b"\\all" in flags]
+        return all_mail or [name for flags, name in listed if not flags & self.skipped_flags]
 
     def run(self) -> int:
         "Export all mailboxes for the email address."
         try:
-            # self.validate_unique_mailboxes()
             for mailbox in self.mailboxes:
                 if interrupted():
                     print(f"Received {interrupted().name}: skipping remaining mailboxes")

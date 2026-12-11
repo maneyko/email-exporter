@@ -119,8 +119,12 @@ exporter creates everything below it but never the root itself, so an unmounted
 mountpoint fails the run instead of filling the local disk. `storage.root` sets
 it per account.
 
-`mailboxes` is an allow-list intersected with what the server reports, so the
-same default works for Gmail and non-Gmail accounts.
+Which folders get exported is not configurable; the server's special-use flags
+decide. A server with an `\All` folder (Gmail's All Mail) exports that folder
+alone. Any other server exports every folder except those flagged `\Trash`,
+`\Junk`, `\Drafts` or `\Noselect`. Folder names are never matched, because
+clients name them differently: Apple Mail can file sent mail in `Sent` on a
+server whose own sent folder is `Sent Items`.
 
 `max_download_mib` bounds each run. It exists because a first export of a Gmail
 All Mail folder is ~14 GiB and Google throttles IMAP to roughly 2.5 GB/day —
@@ -160,8 +164,10 @@ uploads are idempotent.
 
 ## Gmail notes
 
-- Export `[Gmail]/All Mail`: it is a superset of INBOX and Sent, so exporting
-  all three stores everything twice.
+- Only `[Gmail]/All Mail` is exported: it is a superset of INBOX, Sent and every
+  label, so exporting the others stores everything twice. Accounts exported
+  before this rule also have `INBOX/` or `Sent_Mail/` prefixes that are no
+  longer written to.
 - UID order does not follow date order. A bulk re-label rewrites UIDs, so an
   export can appear to walk backwards through the years. Keys are date-based, so
   this is cosmetic.
