@@ -121,10 +121,10 @@ it per account.
 
 Which folders get exported is not configurable; the server's special-use flags
 decide. A server with an `\All` folder (Gmail's All Mail) exports that folder
-alone. Any other server exports every folder except those flagged `\Trash`,
-`\Junk`, `\Drafts` or `\Noselect`. Folder names are never matched, because
-clients name them differently: Apple Mail can file sent mail in `Sent` on a
-server whose own sent folder is `Sent Items`.
+and its `\Sent` folder. Any other server exports every folder except those
+flagged `\Trash`, `\Junk`, `\Drafts` or `\Noselect`. Folder names are never
+matched, because clients name them differently: Apple Mail can file sent mail in
+`Sent` on a server whose own sent folder is `Sent Items`.
 
 `max_download_mib` bounds each run. It exists because a first export of a Gmail
 All Mail folder is ~14 GiB and Google throttles IMAP to roughly 2.5 GB/day —
@@ -164,10 +164,10 @@ uploads are idempotent.
 
 ## Gmail notes
 
-- Only `[Gmail]/All Mail` is exported: it is a superset of INBOX, Sent and every
-  label, so exporting the others stores everything twice. Accounts exported
-  before this rule also have `INBOX/` or `Sent_Mail/` prefixes that are no
-  longer written to.
+- Only `[Gmail]/All Mail` and `[Gmail]/Sent Mail` are exported. All Mail is a
+  superset of INBOX, Sent and every label, so sent mail is stored twice; that is
+  the price of a sent folder that can be browsed on its own. Accounts exported
+  before this rule may also have an `INBOX/` prefix that is no longer written to.
 - UID order does not follow date order. A bulk re-label rewrites UIDs, so an
   export can appear to walk backwards through the years. Keys are date-based, so
   this is cosmetic.

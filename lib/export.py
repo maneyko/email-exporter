@@ -28,10 +28,11 @@ class Export:
 
     @cached_property
     def mailboxes(self):
-        "Gmail's All Mail already holds every label's mail, so it is exported alone."
+        "Gmail's All Mail already holds every label's mail, so only it and the sent folder are exported."
         listed = [(set(mbox["flags"].lower().split()), mbox["name"].decode()) for mbox in self.email_address.client.mailboxes]
-        all_mail = [name for flags, name in listed if b"\\all" in flags]
-        return all_mail or [name for flags, name in listed if not flags & self.skipped_flags]
+        if any(b"\\all" in flags for flags, name in listed):
+            return [name for flags, name in listed if flags & {b"\\all", b"\\sent"}]
+        return [name for flags, name in listed if not flags & self.skipped_flags]
 
     def run(self) -> int:
         "Export all mailboxes for the email address."
